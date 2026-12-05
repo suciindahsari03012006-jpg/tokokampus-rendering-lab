@@ -5,7 +5,7 @@
 - **NIM:** 60900124066
 - **Kelas:** C
 - **Proyek / Repositori:** TokoKampus Rendering Lab
-- **Tautan Git Repositori:** [Isi setelah repositori dibuat/dipublikasikan]
+- **Tautan Git Repositori:** [https://github.com/suciindahsari03012006-jpg/tokokampus-rendering-lab]
 
 ## 1. Context (Konteks & Permasalahan)
 
@@ -95,3 +95,7 @@ Keputusan tersebut mengikuti perbandingan pada `./matriks-perbandingan.md`: SSG 
 - Hasil Baseline Profiling: `./baseline-profiling/`
 - Dokumentasi Next.js: https://nextjs.org/docs
 - web.dev — Web Vitals: https://web.dev/articles/vitals
+
+**Hasil Perbandingan TTFB:**
+
+Berdasarkan pengukuran Chrome DevTools pada tab Network, nilai TTFB Baseline CSR adalah 581,21 ms, SSG 591,96 ms, ISR 586,38 ms, SSR 991,34 ms, dan Streaming 579,07 ms. Hasil tersebut menunjukkan bahwa SSR memiliki waktu Waiting for server response paling tinggi pada sesi pengujian ini. Nilai TTFB dapat berubah bergantung pada kondisi jaringan dan respons server.
