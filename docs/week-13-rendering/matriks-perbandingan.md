@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | **Mekanisme Kerja Utama** | Browser menerima HTML awal, menjalankan JavaScript, kemudian mengambil data API untuk menampilkan konten. | Server merender halaman menjadi HTML pada setiap request, kemudian mengirimkannya ke browser. | HTML dibuat saat proses build dan disajikan sebagai konten statis. | Halaman dibuat secara statis dan diperbarui kembali melalui proses revalidasi setelah interval tertentu. | Server mengirimkan bagian utama halaman terlebih dahulu, kemudian bagian tambahan dikirim secara bertahap. |
 | **Peran Hydration, Streaming, dan Caching** | Hydration dan pengambilan data banyak bergantung pada JavaScript di browser. Cache dapat digunakan untuk aset dan respons API. | HTML dibuat di server lalu di-hydrate di browser agar komponen interaktif dapat digunakan. | HTML statis dapat disimpan di CDN sehingga pengiriman konten lebih cepat. | Menggunakan HTML statis yang disimpan dalam cache. Revalidasi memperbarui hasil secara berkala. | Menggunakan React Suspense untuk mengirim konten secara bertahap. Hydration mendukung komponen interaktif. |
-| **Dampak Performa dan Core Web Vitals (LCP, INP, CLS, TBT)** | Baseline CSR: LCP 1,4 detik; TBT 140 ms; CLS 0,122; INP 332 ms. | LCP 2,1 detik; TBT 60 ms; CLS 0; INP belum diukur. | LCP 2,1 detik; TBT 50 ms; CLS 0; INP belum diukur. | LCP 2,1 detik; TBT 60 ms; CLS 0; INP belum diukur. | LCP 1,9 detik; TBT 40 ms; CLS 0; INP belum diukur. |
+| **Dampak Performa dan Core Web Vitals (LCP, INP, CLS) serta TBT** | Baseline CSR: LCP 1,4 detik; TBT 140 ms; CLS 0,122; INP 332 ms. | LCP 2,1 detik; TBT 60 ms; CLS 0; INP belum diukur. | LCP 2,1 detik; TBT 50 ms; CLS 0; INP belum diukur. | LCP 2,1 detik; TBT 60 ms; CLS 0; INP belum diukur. | LCP 1,9 detik; TBT 40 ms; CLS 0; INP belum diukur. |
 | **TTFB Hasil Pengujian** | 581,21 ms | 991,34 ms | 591,96 ms | 586,38 ms | 579,07 ms |
 | **Kesiapan SEO** | Sedang. Konten yang baru muncul setelah JavaScript dijalankan membuat pengindeksan lebih bergantung pada kemampuan crawler. | Tinggi. HTML berisi konten sudah dikirim dari server sehingga lebih mudah dibaca crawler. | Tinggi. Konten tersedia dalam HTML statis sejak awal dan mudah diakses crawler. | Tinggi. Konten disajikan sebagai HTML statis dan dapat diperbarui melalui revalidasi. | Tinggi. Konten utama dapat dikirim lebih awal sebagai HTML dari server. |
 | **Beban Server & Infrastruktur** | Beban rendering dan sebagian pemrosesan berpindah ke browser. Server tetap menangani API dan pengiriman aset. | Server melakukan rendering pada setiap request sehingga membutuhkan sumber daya lebih besar ketika trafik meningkat. | Rendering utama terjadi saat build. Server/CDN terutama mengirim file statis sehingga beban request relatif rendah. | Rendering dilakukan saat build dan ketika revalidasi. Beban server bertambah pada proses pembaruan. | Server mengelola pengiriman konten secara bertahap dan membutuhkan pengaturan komponen streaming. |
@@ -31,17 +31,9 @@
 
 ## 2. Analisis Trade-off pada Konteks Proyek
 
-Pada proyek TokoKampus Rendering Lab, tantangan utamanya adalah menyeimbangkan kecepatan tampilan awal, interaktivitas, SEO, dan kesegaran data.
+Pada proyek TokoKampus Rendering Lab, tantangan utama adalah menyeimbangkan kecepatan tampilan awal (LCP), interaktivitas (INP), SEO, dan kesegaran data. Hasil baseline CSR menunjukkan Performance Score 95, LCP 1,4 detik, TBT 140 ms, CLS 0,122, dan INP 332 ms. Pengambilan data melalui JavaScript di browser dapat menunda tampilan konten, sedangkan banner promo yang muncul terlambat dapat menyebabkan pergeseran tata letak (CLS). Oleh karena itu, strategi rendering perlu dipilih sesuai karakteristik setiap halaman.
 
-Baseline CSR membutuhkan browser untuk menjalankan JavaScript dan mengambil data API sebelum seluruh konten tampil. Hasil pengujian menunjukkan Performance Score 95, LCP 1,4 detik, TBT 140 ms, CLS 0,122, dan INP 332 ms. Banner promo yang muncul terlambat dapat menggeser konten dan menyebabkan layout shift.
-
-SSG cocok untuk halaman informasi seperti panduan belanja dan kebijakan garansi karena kontennya jarang berubah dan HTML dapat disiapkan saat build.
-
-ISR cocok untuk konten yang perlu diperbarui secara berkala, sedangkan SSR lebih sesuai untuk informasi dinamis seperti stok produk yang perlu mencerminkan kondisi terbaru ketika halaman diminta.
-
-Streaming cocok ketika halaman memiliki konten utama yang dapat dikirim lebih dahulu, sementara bagian tambahan seperti ulasan pembeli membutuhkan waktu lebih lama untuk dimuat.
-
-Dengan demikian, strategi rendering sebaiknya dipilih berdasarkan kebutuhan setiap halaman: konten statis menggunakan SSG, konten yang berubah berkala menggunakan ISR, informasi dinamis menggunakan SSR, dan konten yang perlu ditampilkan bertahap menggunakan Streaming. Komponen interaktif tetap perlu diperhatikan agar JavaScript tidak membebani interaksi pengguna.
+SSG cocok untuk halaman informasi yang jarang berubah karena HTML tersedia sejak proses build. ISR digunakan untuk konten yang diperbarui secara berkala, sedangkan SSR lebih sesuai untuk informasi dinamis seperti stok produk. Streaming digunakan ketika konten utama perlu ditampilkan lebih dahulu sebelum bagian tambahan seperti ulasan pembeli dimuat. Dengan pendekatan hybrid rendering, setiap halaman dapat menggunakan strategi yang sesuai tanpa mengabaikan kebutuhan interaktivitas, SEO, dan kesegaran data.
 
 ## 3. Referensi
 
